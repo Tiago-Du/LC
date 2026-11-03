@@ -1,0 +1,321 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.25.2",
+    "script_metadata_hash": "3eabc5f8c96fcb12950ada6b04691471"
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "6e7f2f6b43e75347c1854e5f85a12e10",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"tp11-jogo-da-vida-com-espaco-de-estados-finito\">TP1.1 - JOGO DA VIDA COM ESPA\u00c7O DE ESTADOS FINITO</h2>\n<ul>\n<li>[Miguel Gon\u00e7alves] ([110879])</li>\n<li>[Tiago Du] ([112235])</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "be5bfa480c03d358e08d84cb3df4dd92",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "87e2715eda862110facc07624f9b97ce",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"jogo-da-vida-como-maquina-de-estados-finita\">Jogo da Vida como M\u00e1quina de Estados Finita</h1>\n<h2 id=\"problema\">Problema</h2>\n<span class=\"paragraph\">O Jogo da Vida de Conway \u00e9 um aut\u00f3mato celular. Neste problema as regras\ns\u00e3o modificadas para usar um espa\u00e7o de estados finito:</span>\n<ul>\n<li>Existe uma grelha de <marimo-tex class=\"arithmatex\">||(N \\times N||)</marimo-tex> c\u00e9lulas booleanas (morta <marimo-tex class=\"arithmatex\">||(=0||)</marimo-tex>, viva\n  <marimo-tex class=\"arithmatex\">||(=1||)</marimo-tex>), com <marimo-tex class=\"arithmatex\">||(N &gt; 16||)</marimo-tex>, a que chamamos c\u00e9lulas <strong>normais</strong>.</li>\n<li>No estado inicial s\u00f3 est\u00e3o vivas as c\u00e9lulas normais com <marimo-tex class=\"arithmatex\">||(i, j \\le 3||)</marimo-tex>.\n  O <strong>estado de erro</strong> \u00e9 aquele em que todas as c\u00e9lulas normais est\u00e3o\n  mortas.</li>\n<li>Existem <marimo-tex class=\"arithmatex\">||(2N+1||)</marimo-tex> c\u00e9lulas <strong>iniciais</strong> (um dos \u00edndices \u00e9 <marimo-tex class=\"arithmatex\">||(0||)</marimo-tex>), com valores\n  constantes gerados aleatoriamente com probabilidade <marimo-tex class=\"arithmatex\">||(1/2||)</marimo-tex> de estarem\n  vivas, e <marimo-tex class=\"arithmatex\">||(2N+3||)</marimo-tex> c\u00e9lulas <strong>finais</strong> (um dos \u00edndices \u00e9 <marimo-tex class=\"arithmatex\">||(N+1||)</marimo-tex>), constantemente\n  mortas.</li>\n<li>As c\u00e9lulas normais seguem a regra <strong>B3|S23</strong>: uma c\u00e9lula nasce com\n  exatamente 3 vizinhos vivos e sobrevive com 2 ou 3. Duas c\u00e9lulas s\u00e3o\n  vizinhas sse <marimo-tex class=\"arithmatex\">||(\\max(|i_0-i_1|, |j_0-j_1|) = 1||)</marimo-tex>.</li>\n</ul>\n<span class=\"paragraph\">Pretende-se construir uma FSM que represente o aut\u00f3mato, em duas\ninterpreta\u00e7\u00f5es das transi\u00e7\u00f5es, e verificar duas propriedades:</span>\n<ol>\n<li>Nunca se alcan\u00e7a o estado de erro.</li>\n<li>Nenhuma c\u00e9lula normal est\u00e1 permanentemente morta ou permanentemente viva.</li>\n</ol>\n<h2 id=\"abordagem\">Abordagem</h2>\n<span class=\"paragraph\"><strong>Estado.</strong> Um estado \u00e9 a valua\u00e7\u00e3o das <marimo-tex class=\"arithmatex\">||(N^2||)</marimo-tex> c\u00e9lulas normais. As c\u00e9lulas\niniciais s\u00e3o vari\u00e1veis livres no estado inicial e <strong>constantes</strong> ao longo da\nexecu\u00e7\u00e3o, e as finais nunca precisam de ser guardadas porque valem sempre <marimo-tex class=\"arithmatex\">||(0||)</marimo-tex>.\nDeixar as iniciais livres modela o sorteio aleat\u00f3rio: se existir uma\nescolha delas que viole uma propriedade, existe um contra-exemplo.</span>\n<span class=\"paragraph\"><strong>Duas rela\u00e7\u00f5es de transi\u00e7\u00e3o.</strong> O par\u00e2metro <code>MODO</code> seleciona uma delas:</span>\n<ul>\n<li><code>\"async\"</code>: em cada transi\u00e7\u00e3o <strong>uma e s\u00f3 uma</strong> c\u00e9lula normal muda de\n  valor. A c\u00e9lula escolhida tem de ser uma que, pela regra, queira mudar.\n  Se nenhuma quiser mudar, o estado repete-se, para a rela\u00e7\u00e3o ser total.</li>\n<li><code>\"sync\"</code>: <strong>todas</strong> as c\u00e9lulas normais mudam em simult\u00e2neo, segundo a regra.</li>\n</ul>\n<span class=\"paragraph\"><strong>Verifica\u00e7\u00e3o.</strong> Usa-se <em>Bounded Model Checking</em> com o Z3. Desdobra-se a\nrela\u00e7\u00e3o de transi\u00e7\u00e3o at\u00e9 <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> passos e pergunta-se ao solver se existe uma\nexecu\u00e7\u00e3o que atinja um estado indesejado. A profundidade <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> aumenta\npasso a passo, por isso o primeiro contra-exemplo encontrado \u00e9 o mais curto.</span>\n<span class=\"paragraph\"><strong>Contadores.</strong> A regra precisa de saber quantos vizinhos est\u00e3o vivos. Em\nvez de restri\u00e7\u00f5es aritm\u00e9ticas, que tornam o Z3 muito lento, usa-se um\ncontador un\u00e1rio s\u00f3 com <code>And</code> e <code>Or</code>.</span>\n<h2 id=\"correspondencia-com-o-enunciado\">Correspond\u00eancia com o enunciado</h2>\n<table>\n<thead>\n<tr>\n<th>Requisito</th>\n<th>Nome neste notebook</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>a) estado, c\u00e9lulas normais, iniciais e finais</td>\n<td><code>NORMAIS</code>, <code>INICIAIS</code>, <code>FINAIS</code>, <code>estado_inicial</code></td>\n</tr>\n<tr>\n<td>a) regra B3|S23 e vizinhan\u00e7a</td>\n<td><code>regra</code>, <code>vizinhas</code>, <code>proximo_valor</code></td>\n</tr>\n<tr>\n<td>a.i) transi\u00e7\u00e3o ass\u00edncrona</td>\n<td><code>sucessores(..., \"async\")</code>, <code>trans</code> (BMC)</td>\n</tr>\n<tr>\n<td>a.ii) transi\u00e7\u00e3o s\u00edncrona</td>\n<td><code>sucessores(..., \"sync\")</code>, <code>trans</code> (BMC)</td>\n</tr>\n<tr>\n<td>par\u00e2metro que seleciona a rela\u00e7\u00e3o</td>\n<td><code>MODO</code></td>\n</tr>\n<tr>\n<td>b.i) nunca se alcan\u00e7a o erro</td>\n<td><code>erro</code>, <code>bmc</code></td>\n</tr>\n<tr>\n<td>b.ii) c\u00e9lulas nunca permanentemente mortas/vivas</td>\n<td><code>bmc</code>, <code>contra_exemplos</code></td>\n</tr>\n</tbody>\n</table></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "0e8ede7b1bd9601329fb242a9b71131c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"parametros\">Par\u00e2metros</h2>\n<span class=\"paragraph\">Todos os par\u00e2metros do modelo ficam num \u00fanico s\u00edtio.</span>\n<ul>\n<li><code>N</code>: dimens\u00e3o da grelha (o enunciado exige <marimo-tex class=\"arithmatex\">||(N &gt; 16||)</marimo-tex>).</li>\n<li><code>MODO</code>: <code>\"async\"</code> (uma c\u00e9lula por transi\u00e7\u00e3o) ou <code>\"sync\"</code> (todas em simult\u00e2neo).\n  \u00c9 o par\u00e2metro pedido no enunciado para selecionar a rela\u00e7\u00e3o de transi\u00e7\u00e3o.</li>\n<li><code>K</code>: profundidade m\u00e1xima do BMC.</li>\n<li><code>TIMEOUT_MS</code>: limite de tempo por chamada ao solver, em milissegundos.</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "76b0828c00f8feb94075afe132c4ccfc",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "c84b998b7e7b28f8c05ae1530c00a56a",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"geometria-da-grelha\">Geometria da grelha</h2>\n<span class=\"paragraph\">Os \u00edndices v\u00e3o de <marimo-tex class=\"arithmatex\">||(0||)</marimo-tex> a <marimo-tex class=\"arithmatex\">||(N+1||)</marimo-tex>. Fica assim:</span>\n<ul>\n<li><strong>normais</strong>: <marimo-tex class=\"arithmatex\">||(1 \\le i,j \\le N||)</marimo-tex> (<marimo-tex class=\"arithmatex\">||(N^2||)</marimo-tex> c\u00e9lulas);</li>\n<li><strong>iniciais</strong>: <marimo-tex class=\"arithmatex\">||(i=0||)</marimo-tex> ou <marimo-tex class=\"arithmatex\">||(j=0||)</marimo-tex>, com o outro \u00edndice em <marimo-tex class=\"arithmatex\">||([0, N]||)</marimo-tex> (<marimo-tex class=\"arithmatex\">||(2N+1||)</marimo-tex> c\u00e9lulas);</li>\n<li><strong>finais</strong>: algum \u00edndice igual a <marimo-tex class=\"arithmatex\">||(N+1||)</marimo-tex> (<marimo-tex class=\"arithmatex\">||(2N+3||)</marimo-tex> c\u00e9lulas).</li>\n</ul>\n<span class=\"paragraph\">Os tr\u00eas grupos cobrem a moldura da grelha sem se sobreporem. A fun\u00e7\u00e3o\n<code>vizinhas</code> devolve as 8 c\u00e9lulas a dist\u00e2ncia de Chebyshev 1, que s\u00e3o as que\nentram na contagem da regra.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "61c096109650629060ba482c8052a317",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "e1d32aff13f51087dc3ba7f119c15352",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"regra-b3s23-e-estado-inicial\">Regra B3|S23 e estado inicial</h2>\n<ul>\n<li><code>regra(viva, n)</code>: devolve o pr\u00f3ximo valor de uma c\u00e9lula, dado o valor atual\n  e o n\u00famero <code>n</code> de vizinhos vivos. Nasce com <marimo-tex class=\"arithmatex\">||(n=3||)</marimo-tex>; sobrevive com <marimo-tex class=\"arithmatex\">||(n \\in \\{2,3\\}||)</marimo-tex>.</li>\n<li><code>valor(est, ini, c)</code>: l\u00ea qualquer c\u00e9lula <marimo-tex class=\"arithmatex\">||((i,j)||)</marimo-tex> com <marimo-tex class=\"arithmatex\">||(0 \\le i,j \\le N+1||)</marimo-tex>.\n  As finais valem sempre <code>False</code>, as iniciais v\u00eam do dicion\u00e1rio <code>ini</code>\n  (constante) e as normais v\u00eam do estado <code>est</code>.</li>\n<li><code>proximo_valor</code>: aplica a regra a uma c\u00e9lula normal.</li>\n<li><code>estado_inicial</code>: s\u00f3 est\u00e3o vivas as normais com <marimo-tex class=\"arithmatex\">||(i,j \\le 3||)</marimo-tex>.</li>\n<li><code>erro</code>: o estado de erro \u00e9 aquele em que todas as normais est\u00e3o mortas.</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "0528f308498856b6dec8318e4c8d3aad",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "8eadc3c2dd9905e323f968f964e54b8b",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"relacao-de-transicao\">Rela\u00e7\u00e3o de transi\u00e7\u00e3o</h2>\n<span class=\"paragraph\"><code>sucessores(est, ini, modo)</code> devolve a lista de todos os estados seguintes\nposs\u00edveis. \u00c9 aqui que o par\u00e2metro <code>modo</code> escolhe entre as duas interpreta\u00e7\u00f5es.</span>\n<ul>\n<li><strong><code>\"sync\"</code></strong>: a rela\u00e7\u00e3o \u00e9 determinista. Calcula-se <code>proximo_valor</code> para\n  todas as c\u00e9lulas e devolve-se um \u00fanico estado.</li>\n<li><strong><code>\"async\"</code></strong>: calcula-se quais as c\u00e9lulas cujo valor <em>mudaria</em>\n  (<code>mudam</code>) e gera-se um sucessor por cada uma, em que s\u00f3 essa c\u00e9lula\n  muda. A rela\u00e7\u00e3o \u00e9 n\u00e3o determinista. Se <code>mudam</code> for vazio, o estado \u00e9 um\n  ponto fixo e devolve-se ele pr\u00f3prio, o que torna a rela\u00e7\u00e3o total.</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Kclp",
+      "code_hash": "9cd39e90c067a7c90e8d649fdb6b4f63",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "emfo",
+      "code_hash": "41bbc29fc106ad28aa604bce3e2932d3",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"testes-ao-modelo\">Testes ao modelo</h2>\n<span class=\"paragraph\">Verifica-se que:</span>\n<ul>\n<li>a geometria tem <marimo-tex class=\"arithmatex\">||(N^2||)</marimo-tex> normais, <marimo-tex class=\"arithmatex\">||(2N+1||)</marimo-tex> iniciais e <marimo-tex class=\"arithmatex\">||(2N+3||)</marimo-tex> finais, sem sobreposi\u00e7\u00f5es;</li>\n<li>a regra B3|S23 d\u00e1 o resultado esperado para todas as combina\u00e7\u00f5es\n  (valor atual, n\u00famero de vizinhos);</li>\n<li>no modo <code>\"async\"</code> cada sucessor difere do estado em <strong>exatamente uma</strong> c\u00e9lula;</li>\n<li>no modo <code>\"sync\"</code> existe <strong>um \u00fanico</strong> sucessor, e \u00e9 o que se obt\u00e9m mudando todas;</li>\n<li>a rela\u00e7\u00e3o \u00e9 total: um ponto fixo tem como sucessor ele pr\u00f3prio.</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Hstk",
+      "code_hash": "8d53fb01f94a9db009b56a4f18c30809",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><ul>\n<li>geometria (<marimo-tex class=\"arithmatex\">||(N^2||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(2N+1||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(2N+3||)</marimo-tex>, sem sobreposi\u00e7\u00f5es): <strong>True</strong></li>\n<li>regra B3|S23 (18 casos): <strong>True</strong></li>\n<li><code>async</code>: cada sucessor muda exatamente uma c\u00e9lula: <strong>True</strong></li>\n<li><code>sync</code>: um \u00fanico sucessor, igual ao c\u00e1lculo c\u00e9lula a c\u00e9lula: <strong>True</strong></li>\n<li>rela\u00e7\u00e3o total (ponto fixo repete-se): <strong>True</strong></li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "nWHF",
+      "code_hash": "a712f5ef110ac27e823c09757e25aa59",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"contra-exemplos-por-simulacao\">Contra-exemplos por simula\u00e7\u00e3o</h2>\n<span class=\"paragraph\">Antes de usar o solver, mostram-se contra-exemplos concretos, obtidos com o\nmodelo execut\u00e1vel acima. Servem para confirmar mais tarde o resultado do BMC.</span>\n<ul>\n<li><strong>b.i, modo <code>async</code></strong>: com a fronteira toda morta, a sequ\u00eancia de 9\n  mortes <marimo-tex class=\"arithmatex\">||((1,2),(2,1),(1,1),(2,3),(2,2),(1,3),(3,1),(3,2),(3,3)||)</marimo-tex> leva ao\n  estado de erro. Em cada passo verifica-se que a c\u00e9lula escolhida est\u00e1 de\n  facto autorizada a mudar.</li>\n<li><strong>b.i, modo <code>sync</code></strong>: com s\u00f3 a c\u00e9lula inicial <marimo-tex class=\"arithmatex\">||((0,4)||)</marimo-tex> viva, o estado de\n  erro \u00e9 atingido ao fim de 7 passos.</li>\n<li><strong>b.ii, permanentemente viva</strong>: com s\u00f3 <marimo-tex class=\"arithmatex\">||((2,0)||)</marimo-tex> viva, a c\u00e9lula <marimo-tex class=\"arithmatex\">||((3,3)||)</marimo-tex> nunca\n  morre.</li>\n<li><strong>b.ii, permanentemente morta</strong>: com a fronteira toda morta, a c\u00e9lula\n  <marimo-tex class=\"arithmatex\">||((N,N)||)</marimo-tex> nunca nasce.</li>\n</ul>\n<span class=\"paragraph\">Em modo <code>sync</code> a execu\u00e7\u00e3o \u00e9 determinista, por isso detetam-se ciclos e\np\u00e1ra-se na primeira repeti\u00e7\u00e3o.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "iLit",
+      "code_hash": "812190ee32cb8f3756822866019c01bc",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ZHCJ",
+      "code_hash": "ae6fdbade23c9082e659d50480a9fc62",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><ul>\n<li>b.i <code>async</code>: erro alcan\u00e7ado ap\u00f3s <strong>9</strong> transi\u00e7\u00f5es: <strong>True</strong></li>\n<li>b.i <code>sync</code>: erro alcan\u00e7ado no passo <strong>7</strong>: <strong>True</strong></li>\n<li>b.ii <code>sync</code>: c\u00e9lulas permanentemente vivas com s\u00f3 <marimo-tex class=\"arithmatex\">||((2,0)||)</marimo-tex> viva: <strong>[(3, 3)]</strong></li>\n<li>b.ii <code>sync</code>: <marimo-tex class=\"arithmatex\">||((N,N)||)</marimo-tex> permanentemente morta com a fronteira morta: <strong>True</strong></li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ROlb",
+      "code_hash": "4572671d5b6ff2a024e66781775446f9",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"verificacao-com-bmc-z3\">Verifica\u00e7\u00e3o com BMC (Z3)</h2>\n<h3 id=\"contador-unario\">Contador un\u00e1rio</h3>\n<span class=\"paragraph\"><code>contador_ge(lits, AND, OR, TRUE)</code> recebe os 8 literais dos vizinhos e\ndevolve <code>ge</code>, em que <code>ge[k]</code> significa \"pelo menos <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> vizinhos vivos\".\nConstr\u00f3i-se somando um literal de cada vez: com o novo literal <marimo-tex class=\"arithmatex\">||(x||)</marimo-tex>,\n<marimo-tex class=\"arithmatex\">||(ge'_k = ge_k \\lor (ge_{k-1} \\land x)||)</marimo-tex>. S\u00f3 usa <code>And</code> e <code>Or</code>, por isso\npassa diretamente a SAT. Depois, \"exatamente 3\" \u00e9 <marimo-tex class=\"arithmatex\">||(ge_3 \\land \\lnot ge_4||)</marimo-tex> e\n\"exatamente 2\" \u00e9 <marimo-tex class=\"arithmatex\">||(ge_2 \\land \\lnot ge_3||)</marimo-tex>. As opera\u00e7\u00f5es s\u00e3o passadas como\nargumentos para se poder testar a l\u00f3gica com booleanos normais de Python.</span>\n<h3 id=\"variaveis-e-restricoes\">Vari\u00e1veis e restri\u00e7\u00f5es</h3>\n<ul>\n<li><code>S[t][c]</code>: valor da c\u00e9lula normal <code>c</code> no instante <code>t</code>.</li>\n<li><code>ini[c]</code>: c\u00e9lulas iniciais, uma s\u00f3 vari\u00e1vel por c\u00e9lula, <strong>partilhada por\n  todos os instantes</strong> (s\u00e3o constantes). O Z3 escolhe-as livremente.</li>\n<li>Instante <marimo-tex class=\"arithmatex\">||(0||)</marimo-tex>: s\u00f3 est\u00e3o vivas as normais com <marimo-tex class=\"arithmatex\">||(i,j \\le 3||)</marimo-tex>.</li>\n<li><code>prox(s, c)</code>: o valor que a regra B3|S23 d\u00e1 \u00e0 c\u00e9lula <code>c</code> no estado <code>s</code>.</li>\n</ul>\n<h3 id=\"relacao-de-transicao-trans\">Rela\u00e7\u00e3o de transi\u00e7\u00e3o <code>trans</code></h3>\n<ul>\n<li><strong><code>sync</code></strong>: <code>s2[c] == prox(s, c)</code> para todas as c\u00e9lulas.</li>\n<li><strong><code>async</code></strong>: usam-se vari\u00e1veis auxiliares <code>esc[c]</code> (\"a c\u00e9lula <code>c</code> \u00e9 a\n  escolhida\") e <code>pre[c]</code> (\"alguma c\u00e9lula at\u00e9 <code>c</code> foi escolhida\"), por\n  ordem fixa das c\u00e9lulas. Imp\u00f5e-se:<ul>\n<li>s\u00f3 pode ser escolhida uma c\u00e9lula que queira mudar;</li>\n<li>no m\u00e1ximo uma escolhida (se <code>esc[c]</code> ent\u00e3o n\u00e3o havia nenhuma antes);</li>\n<li>pelo menos uma, se alguma c\u00e9lula quiser mudar; sen\u00e3o o estado\n  repete-se (ponto fixo);</li>\n<li>a escolhida recebe <code>prox</code>; as outras mant\u00eam o valor.</li>\n</ul>\n</li>\n</ul>\n<h3 id=\"bmc-incremental\">BMC incremental</h3>\n<span class=\"paragraph\"><code>verificar</code> cria todas as vari\u00e1veis at\u00e9 <code>kmax</code>, e para <marimo-tex class=\"arithmatex\">||(k=0,1,\\dots||)</marimo-tex>\nacrescenta a transi\u00e7\u00e3o <marimo-tex class=\"arithmatex\">||(k-1 \\to k||)</marimo-tex> e pergunta se, nesse instante, o alvo \u00e9\nsatisfaz\u00edvel. Se sim, o contra-exemplo \u00e9 o mais curto. Se o solver\nesgotar o tempo, o resultado \u00e9 inconclusivo.</span>\n<h3 id=\"propriedades-verificadas\">Propriedades verificadas</h3>\n<ul>\n<li><strong>b.i</strong>: o alvo \u00e9 \"todas as normais mortas\" (estado de erro).</li>\n<li><strong>b.ii</strong>: para um conjunto de c\u00e9lulas, procura-se uma execu\u00e7\u00e3o onde a\n  c\u00e9lula est\u00e1 viva (prova que <strong>n\u00e3o</strong> est\u00e1 permanentemente morta) e outra\n  onde est\u00e1 morta (prova que <strong>n\u00e3o</strong> est\u00e1 permanentemente viva).</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "qnkX",
+      "code_hash": "a083f02d69b8529b81ecd8667089b455",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "TqIu",
+      "code_hash": "a552a5b5b8fe0bd901e23c54562792a9",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"teste-do-contador\">Teste do contador</h3>\n<span class=\"paragraph\">O contador \u00e9 a parte mais delicada da codifica\u00e7\u00e3o, por isso testa-se de\nforma exaustiva, sem Z3: para as <marimo-tex class=\"arithmatex\">||(2^8 = 256||)</marimo-tex> combina\u00e7\u00f5es de vizinhos e\npara os dois valores da c\u00e9lula, o resultado tem de coincidir com a <code>regra</code>.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Vxnm",
+      "code_hash": "b40c68fe521ee9651dce4001b12d925e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\">Combina\u00e7\u00f5es em que o contador difere da regra: <strong>0</strong> (de 512)</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "DnEU",
+      "code_hash": "291bc87ea24657f7d533c4830b7f4905",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"execucao-do-bmc\">Execu\u00e7\u00e3o do BMC</h3>\n<span class=\"paragraph\">O BMC pode demorar, por isso s\u00f3 corre quando se carrega no bot\u00e3o. Corre\ncom o <code>MODO</code> definido nos par\u00e2metros, e para o outro modo basta mudar\nesse par\u00e2metro e voltar a carregar.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ulZA",
+      "code_hash": "292a4254cdf95cf78c8f8df49d0f9d4e",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<marimo-ui-element object-id='ulZA-0' random-id='9f7c489b-2aae-d2e1-1834-5fc14736354f'><marimo-button data-initial-value='0' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eCorrer BMC com Z3&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-kind='&quot;neutral&quot;' data-disabled='false' data-full-width='false'></marimo-button></marimo-ui-element>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "ecfG",
+      "code_hash": "bb9948c93780812ad065c127e9a916f8",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\"><em>Carrega no bot\u00e3o para correr o BMC.</em></span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Pvdt",
+      "code_hash": "7efe9159fa75ab506d34652735f9c880",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"como-ler-os-resultados\">Como ler os resultados</h2>\n<span class=\"paragraph\">Cada linha diz se o Z3 <strong>encontrou</strong> uma execu\u00e7\u00e3o que atinge o alvo.</span>\n<ul>\n<li><strong>b.i, \"encontrado\"</strong>: o estado de erro \u00e9 alcan\u00e7\u00e1vel, logo a propriedade\n  \"nunca se alcan\u00e7a o estado de erro\" \u00e9 <strong>falsa</strong>. O n\u00famero de passos \u00e9 o\n  comprimento do caminho mais curto. Em <code>sync</code> o Z3 encontrou 3 passos,\n  menos do que os 7 do contra-exemplo da simula\u00e7\u00e3o, porque escolhe as\n  c\u00e9lulas iniciais da forma mais favor\u00e1vel.</li>\n<li><strong>b.ii, \"viva? encontrado\"</strong>: existe um estado alcan\u00e7\u00e1vel onde a c\u00e9lula\n  est\u00e1 viva, logo <strong>n\u00e3o</strong> est\u00e1 permanentemente morta.</li>\n<li><strong>b.ii, \"morta? encontrado\"</strong>: existe um estado alcan\u00e7\u00e1vel onde a c\u00e9lula\n  est\u00e1 morta, logo <strong>n\u00e3o</strong> est\u00e1 permanentemente viva.</li>\n<li><strong>\"n\u00e3o encontrado at\u00e9 k\"</strong>: s\u00f3 significa que n\u00e3o existe tal execu\u00e7\u00e3o\n  em <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> passos. N\u00e3o prova que a c\u00e9lula \u00e9 permanentemente morta ou viva.\n  \u00c9 o que acontece com <marimo-tex class=\"arithmatex\">||((N,N)||)</marimo-tex> viva para <marimo-tex class=\"arithmatex\">||(k=12||)</marimo-tex>: na simula\u00e7\u00e3o, <marimo-tex class=\"arithmatex\">||((N,N)||)</marimo-tex>\n  chega a ficar viva, mas s\u00f3 a partir do passo 65 nas amostras testadas.</li>\n<li><strong>\"tempo esgotado\"</strong>: resultado inconclusivo.</li>\n</ul>\n<h2 id=\"conclusoes-e-limitacoes\">Conclus\u00f5es e limita\u00e7\u00f5es</h2>\n<ul>\n<li><strong>b.i \u00e9 falsa</strong> nas duas interpreta\u00e7\u00f5es: o estado de erro \u00e9 alcan\u00e7\u00e1vel.</li>\n<li><strong>b.ii \u00e9 falsa</strong> no modo <code>sync</code>: com a fronteira toda morta, <marimo-tex class=\"arithmatex\">||((N,N)||)</marimo-tex> fica\n  permanentemente morta, e com s\u00f3 <marimo-tex class=\"arithmatex\">||((2,0)||)</marimo-tex> viva, <marimo-tex class=\"arithmatex\">||((3,3)||)</marimo-tex> fica permanentemente viva.</li>\n<li>A propriedade b.ii foi verificada como <strong>alcan\u00e7abilidade</strong>\n  (\"existe um estado alcan\u00e7\u00e1vel onde a c\u00e9lula est\u00e1 viva/morta\"). Uma\n  leitura em l\u00f3gica temporal (<code>G</code>, <code>F</code>, \"permanentemente\") exige procurar\n  ciclos (<em>lassos</em>) nas execu\u00e7\u00f5es, o que este BMC n\u00e3o faz.</li>\n<li>Como as c\u00e9lulas iniciais s\u00e3o livres, os contra-exemplos valem para\n  <strong>alguma</strong> escolha delas. Se o enunciado pretender <strong>qualquer</strong> escolha,\n  o resultado de b.ii pode mudar.</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    }
+  ]
+}
