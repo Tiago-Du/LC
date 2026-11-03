@@ -7,7 +7,7 @@
   "cells": [
     {
       "id": "Hbol",
-      "code_hash": "d3b6b4314c0f876af9cc3269c6573d26",
+      "code_hash": "465f0ef44fd8b558ec204cc8bf15728b",
       "outputs": [
         {
           "type": "data",
@@ -33,12 +33,12 @@
     },
     {
       "id": "vblA",
-      "code_hash": "01a04d0dad2abb7b659d8c97c97f6865",
+      "code_hash": "71b2e463d092203572de3d1b4e9bb8fe",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"alinea-a-construcao-do-sfots\">Al\u00ednea (a) -  Constru\u00e7\u00e3o do SFOTS</h2>\n<span class=\"paragraph\">Para modelar o programa de multiplica\u00e7\u00e3o de inteiros (baseado no Control Flow Automaton - CFA), constru\u00edmos um sistema de transi\u00e7\u00e3o (SFOTS) em Z3Py.</span>\n<h3 id=\"1-variaveis-do-modelo\">1. Vari\u00e1veis do Modelo</h3>\n<ul>\n<li><strong>pc</strong>: Identifica o nodo atual do CFA (INIT, SKIP, LEFT, RIGHT, STOP, ERROR) atrav\u00e9s de um n\u00famero entre 0 e 5.</li>\n<li><strong>x, y, z</strong>: Vari\u00e1veis de dados do programa, definidas como vetores de bits (<code>BitVec</code>) de tamanho n.</li>\n<li><strong>a, b</strong>: Valores de entrada iniciais, que se mant\u00eam fixos para servirem de refer\u00eancia nas provas.</li>\n</ul>\n<h3 id=\"2-estado-inicial-e-de-erro\">2. Estado Inicial e de Erro</h3>\n<ul>\n<li><strong>Estado Inicial</strong>: O programa come\u00e7a no nodo <code>INIT</code> com <marimo-tex class=\"arithmatex\">||(x = a||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(y = b||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(z = 0||)</marimo-tex>.</li>\n<li><strong>Estado de Erro</strong>: O nodo <code>ERROR</code>, que \u00e9 ativado quando ocorre algum problema (um overflow, por exemplo).</li>\n</ul>\n<h3 id=\"3-detecao-de-overflow\">3. Dete\u00e7\u00e3o de Overflow</h3>\n<span class=\"paragraph\">Como o Z3 calcula as opera\u00e7\u00f5es de <code>BitVec</code> por omiss\u00e3o m\u00f3dulo <marimo-tex class=\"arithmatex\">||(2^n||)</marimo-tex> (sem dar erros autom\u00e1ticos de hardware), o overflow teve de ser programado de forma expl\u00edcita:</span>\n<ul>\n<li>No nodo <strong>left</strong> (<marimo-tex class=\"arithmatex\">||(x \\leftarrow 2x||)</marimo-tex>), h\u00e1 overflow se <marimo-tex class=\"arithmatex\">||(x \\geq 2^{n-1}||)</marimo-tex>.</li>\n<li>No nodo <strong>right</strong> (<marimo-tex class=\"arithmatex\">||(z \\leftarrow z + x||)</marimo-tex>), h\u00e1 overflow se <marimo-tex class=\"arithmatex\">||(z + x &lt; z||)</marimo-tex>.</li>\n</ul>\n<h3 id=\"4-relacao-de-transicao\">4. Rela\u00e7\u00e3o de Transi\u00e7\u00e3o</h3>\n<span class=\"paragraph\">A fun\u00e7\u00e3o <code>trans(s, p)</code> define como o programa evolui do estado <code>s</code> para o estado seguinte <code>p</code>, seguindo estas regras:</span>\n<ul>\n<li><strong>init para skip</strong>: Inicia as vari\u00e1veis com <marimo-tex class=\"arithmatex\">||(a, b, 0||)</marimo-tex>.</li>\n<li><strong>skip para left</strong>: Se <marimo-tex class=\"arithmatex\">||(y \\neq 0||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(y||)</marimo-tex> for par.</li>\n<li><strong>skip para right</strong>: Se <marimo-tex class=\"arithmatex\">||(y \\neq 0||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(y||)</marimo-tex> for \u00edmpar.</li>\n<li><strong>skip para stop</strong>: Se <marimo-tex class=\"arithmatex\">||(y = 0||)</marimo-tex> (o c\u00e1lculo terminou).</li>\n<li><strong>left / right para error</strong>: Se acontecer overflow (os ramos de erro t\u00eam prioridade).</li>\n<li><strong>left para skip</strong> (sem overflow): Atualiza para <marimo-tex class=\"arithmatex\">||(x, y, z \\leftarrow 2x, \\lfloor y/2 \\rfloor, z||)</marimo-tex>.</li>\n<li><strong>right para skip</strong> (sem overflow): Atualiza para <marimo-tex class=\"arithmatex\">||(x, y, z \\leftarrow x, y - 1, z + x||)</marimo-tex>.</li>\n<li><strong>stop e error</strong>: T\u00eam transi\u00e7\u00f5es para si pr\u00f3prios, garantindo que o sistema nunca fica bloqueado quando chega ao fim.</li>\n</ul></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"alinea-a-construcao-do-sfots\">Al\u00ednea (a) -  Constru\u00e7\u00e3o do SFOTS</h2>\n<span class=\"paragraph\">Para modelar o programa de multiplica\u00e7\u00e3o de inteiros (baseado no Control Flow Automaton - CFA), constru\u00edmos um sistema de transi\u00e7\u00e3o (SFOTS) em Z3Py.</span>\n<h3 id=\"1-variaveis-do-modelo\">1. Vari\u00e1veis do Modelo</h3>\n<ul>\n<li><strong>pc</strong>: Identifica o nodo atual do CFA (INIT, SKIP, LEFT, RIGHT, STOP, ERROR) atrav\u00e9s de um n\u00famero entre 0 e 5.</li>\n<li><strong>x, y, z</strong>: Vari\u00e1veis de dados do programa, definidas como vetores de bits (<code>BitVec</code>) de tamanho n.</li>\n<li><strong>a, b</strong>: Valores de entrada iniciais, que se mant\u00eam fixos para servirem de refer\u00eancia nas provas.</li>\n</ul>\n<h3 id=\"2-estado-inicial-e-de-erro\">2. Estado Inicial e de Erro</h3>\n<ul>\n<li><strong>Estado Inicial</strong>: O programa come\u00e7a no nodo <code>INIT</code> com <marimo-tex class=\"arithmatex\">||(x = a||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(y = b||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(z = 0||)</marimo-tex>.</li>\n<li><strong>Estado de Erro</strong>: O nodo <code>ERROR</code>, que \u00e9 ativado quando ocorre algum problema (um overflow, por exemplo).</li>\n</ul>\n<h3 id=\"3-detecao-de-overflow\">3. Dete\u00e7\u00e3o de Overflow</h3>\n<span class=\"paragraph\">O Z3 calcula os <code>BitVec</code> m\u00f3dulo <marimo-tex class=\"arithmatex\">||(2^n||)</marimo-tex> e n\u00e3o assinala erro, por isso o overflow tem de ser detetado \u00e0 m\u00e3o.</span>\n<span class=\"paragraph\">Como o programa s\u00f3 trabalha com <strong>inteiros positivos</strong>, tratamos os valores <strong>sem sinal</strong>: h\u00e1 erro quando o resultado n\u00e3o cabe em <marimo-tex class=\"arithmatex\">||(n||)</marimo-tex> bits (o <em>carry</em> da ALU, e n\u00e3o o <em>overflow</em> com sinal).</span>\n<ul>\n<li>No nodo <strong>left</strong> (<marimo-tex class=\"arithmatex\">||(x \\leftarrow 2x||)</marimo-tex>), h\u00e1 overflow se <marimo-tex class=\"arithmatex\">||(x \\geq 2^{n-1}||)</marimo-tex>.</li>\n<li>No nodo <strong>right</strong> (<marimo-tex class=\"arithmatex\">||(z \\leftarrow z + x||)</marimo-tex>), h\u00e1 overflow se <marimo-tex class=\"arithmatex\">||(z + x &lt; z||)</marimo-tex>.</li>\n</ul>\n<span class=\"paragraph\">Com a leitura com sinal, a al\u00ednea c) seria falsa: com <marimo-tex class=\"arithmatex\">||(n = 8||)</marimo-tex>, <marimo-tex class=\"arithmatex\">||(a = b = 15 &lt; 2^4||)</marimo-tex>, mas <marimo-tex class=\"arithmatex\">||(a \\cdot b = 225 &gt; 127||)</marimo-tex>.</span>\n<h3 id=\"4-relacao-de-transicao\">4. Rela\u00e7\u00e3o de Transi\u00e7\u00e3o</h3>\n<span class=\"paragraph\">A fun\u00e7\u00e3o <code>trans(s, p)</code> define como o programa evolui do estado <code>s</code> para o estado seguinte <code>p</code>, seguindo estas regras:</span>\n<ul>\n<li><strong>init para skip</strong>: Inicia as vari\u00e1veis com <marimo-tex class=\"arithmatex\">||(a, b, 0||)</marimo-tex>.</li>\n<li><strong>skip para left</strong>: Se <marimo-tex class=\"arithmatex\">||(y \\neq 0||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(y||)</marimo-tex> for par.</li>\n<li><strong>skip para right</strong>: Se <marimo-tex class=\"arithmatex\">||(y \\neq 0||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(y||)</marimo-tex> for \u00edmpar.</li>\n<li><strong>skip para stop</strong>: Se <marimo-tex class=\"arithmatex\">||(y = 0||)</marimo-tex> (o c\u00e1lculo terminou).</li>\n<li><strong>left / right para error</strong>: Se acontecer overflow (os ramos de erro t\u00eam prioridade).</li>\n<li><strong>left para skip</strong> (sem overflow): Atualiza para <marimo-tex class=\"arithmatex\">||(x, y, z \\leftarrow 2x, \\lfloor y/2 \\rfloor, z||)</marimo-tex>.</li>\n<li><strong>right para skip</strong> (sem overflow): Atualiza para <marimo-tex class=\"arithmatex\">||(x, y, z \\leftarrow x, y - 1, z + x||)</marimo-tex>.</li>\n<li><strong>stop e error</strong>: T\u00eam transi\u00e7\u00f5es para si pr\u00f3prios, garantindo que o sistema nunca fica bloqueado quando chega ao fim.</li>\n</ul></span>"
           }
         }
       ],
@@ -72,7 +72,7 @@
     },
     {
       "id": "PKri",
-      "code_hash": "0c5249fcc6b0fe49279fd35fc6d38a57",
+      "code_hash": "31b4307918b63db66affa73e4ebfcc68",
       "outputs": [
         {
           "type": "data",
@@ -105,7 +105,7 @@
     },
     {
       "id": "SFPL",
-      "code_hash": "f0d0102df803dddadf3425fa75b766da",
+      "code_hash": "9cc27308d64c494bee540db9a53fc7d4",
       "outputs": [
         {
           "type": "data",
@@ -118,7 +118,7 @@
     },
     {
       "id": "BYtC",
-      "code_hash": "352a019e280a263dcc23d9613f846bda",
+      "code_hash": "5e4dc8c26f96785444d18906a6441176",
       "outputs": [
         {
           "type": "data",
@@ -131,7 +131,7 @@
     },
     {
       "id": "RGSE",
-      "code_hash": "db64ce3a583acf2b9b9646ceaa604382",
+      "code_hash": "7d6bf93f65552f46fe987b711c4e4c78",
       "outputs": [
         {
           "type": "data",
@@ -144,19 +144,19 @@
         {
           "type": "stream",
           "name": "stdout",
-          "text": "k = 1: falha no passo! Contra-exemplo:\n    0 left x = 2 y = 5 z = 3 a = 1 b = 13\n    1 skip x = 4 y = 2 z = 3 a = 1 b = 13\nk = 2: propriedade provada.\n",
+          "text": "k = 1: falha no passo! Contra-exemplo:\n    0 left x = 2 y = 5 z = 4 a = 14 b = 1\n    1 skip x = 4 y = 2 z = 4 a = 14 b = 1\nk = 2: propriedade provada.\n",
           "mimetype": "text/plain"
         }
       ]
     },
     {
       "id": "Kclp",
-      "code_hash": "4056cbc9abbd241c34283eb7c44d6d36",
+      "code_hash": "1e2f4f7db0890f4d9ad24ff52ce01dfd",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"alinea-c-com-a-restrica-a-b-2n2-o-produto-a-cdot-b-cabe-em-n-bits\">Al\u00ednea (c) - Com a restri\u00e7\u00e3 <marimo-tex class=\"arithmatex\">||(a, b &lt; 2^{n/2}||)</marimo-tex>, o produto <marimo-tex class=\"arithmatex\">||(a \\cdot b||)</marimo-tex> cabe em <strong>n</strong> bits.</h2>\n<span class=\"paragraph\">Tentar provar diretamente nunca estou em <code>error</code> n\u00e3o funciona, pois a propriedade \u00e9 verdadeira, mas o passo de indu\u00e7\u00e3o pode partir de estados imposs\u00edveis (com <marimo-tex class=\"arithmatex\">||(x||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(z||)</marimo-tex> muito grandes) que levam a um overflow.</span>\n<span class=\"paragraph\">Por isso provamos uma propriedade mais forte, isto \u00e9, o <strong>invariante refor\u00e7ado</strong>:</span>\n<ul>\n<li>n\u00e3o estou em <code>error</code>;</li>\n<li><marimo-tex class=\"arithmatex\">||(a||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(b||)</marimo-tex> continuam abaixo do limite;</li>\n<li><marimo-tex class=\"arithmatex\">||(x \\cdot y + z = a \\cdot b||)</marimo-tex>, calculado em <marimo-tex class=\"arithmatex\">||(2n||)</marimo-tex> bits para n\u00e3o haver perda de informa\u00e7\u00e3o.</li>\n</ul>\n<span class=\"paragraph\">Como <marimo-tex class=\"arithmatex\">||(x \\cdot y + z||)</marimo-tex> nunca passa de <marimo-tex class=\"arithmatex\">||(a \\cdot b||)</marimo-tex>, as contas <marimo-tex class=\"arithmatex\">||(2x||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(z + x||)</marimo-tex> nunca d\u00e3o overflow. A prova passa com <marimo-tex class=\"arithmatex\">||(k = 2||)</marimo-tex> e, como o invariante inclui \"n\u00e3o estou em <code>error</code>\", fica provada a seguran\u00e7a do programa.</span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"alinea-c-com-a-restricao-a-b-2n2-o-produto-a-cdot-b-cabe-em-n-bits\">Al\u00ednea (c) - Com a restri\u00e7\u00e3o <marimo-tex class=\"arithmatex\">||(a, b &lt; 2^{n/2}||)</marimo-tex>, o produto <marimo-tex class=\"arithmatex\">||(a \\cdot b||)</marimo-tex> cabe em <strong>n</strong> bits.</h2>\n<span class=\"paragraph\">Tentar provar diretamente nunca estou em <code>error</code> n\u00e3o funciona, pois a propriedade \u00e9 verdadeira, mas o passo de indu\u00e7\u00e3o pode partir de estados imposs\u00edveis (com <marimo-tex class=\"arithmatex\">||(x||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(z||)</marimo-tex> muito grandes) que levam a um overflow.</span>\n<span class=\"paragraph\">Por isso provamos uma propriedade mais forte, isto \u00e9, o <strong>invariante refor\u00e7ado</strong>:</span>\n<ul>\n<li>n\u00e3o estou em <code>error</code>;</li>\n<li><marimo-tex class=\"arithmatex\">||(a||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(b||)</marimo-tex> continuam abaixo do limite;</li>\n<li><marimo-tex class=\"arithmatex\">||(x \\cdot y + z = a \\cdot b||)</marimo-tex>, calculado em <marimo-tex class=\"arithmatex\">||(2n||)</marimo-tex> bits para n\u00e3o haver perda de informa\u00e7\u00e3o.</li>\n</ul>\n<span class=\"paragraph\">Como <marimo-tex class=\"arithmatex\">||(x \\cdot y + z||)</marimo-tex> nunca passa de <marimo-tex class=\"arithmatex\">||(a \\cdot b||)</marimo-tex>, as contas <marimo-tex class=\"arithmatex\">||(2x||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(z + x||)</marimo-tex> nunca d\u00e3o overflow. A prova passa com <marimo-tex class=\"arithmatex\">||(k = 2||)</marimo-tex> e, como o invariante inclui \"n\u00e3o estou em <code>error</code>\", fica provada a seguran\u00e7a do programa.</span></span>"
           }
         }
       ],
@@ -164,7 +164,7 @@
     },
     {
       "id": "emfo",
-      "code_hash": "7998caf2d34d24790022de8d886e0f52",
+      "code_hash": "07f230c1d090ad894ce1cbabfaacbe21",
       "outputs": [
         {
           "type": "data",
@@ -177,7 +177,7 @@
         {
           "type": "stream",
           "name": "stdout",
-          "text": "k = 22: falha no caso base. Contra-exemplo:\n    0 init x = 2 y = 12 z = 0 a = 2 b = 12\n    1 skip x = 2 y = 12 z = 0 a = 2 b = 12\n    2 left x = 2 y = 12 z = 0 a = 2 b = 12\n    3 skip x = 4 y = 6 z = 0 a = 2 b = 12\n    4 left x = 4 y = 6 z = 0 a = 2 b = 12\n    5 skip x = 8 y = 3 z = 0 a = 2 b = 12\n    6 right x = 8 y = 3 z = 0 a = 2 b = 12\n    7 skip x = 8 y = 2 z = 8 a = 2 b = 12\n    8 left x = 8 y = 2 z = 8 a = 2 b = 12\n    9 error x = 8 y = 2 z = 8 a = 2 b = 12\n    10 error x = 8 y = 2 z = 8 a = 2 b = 12\n    11 error x = 8 y = 2 z = 8 a = 2 b = 12\n    12 error x = 8 y = 2 z = 8 a = 2 b = 12\n    13 error x = 8 y = 2 z = 8 a = 2 b = 12\n    14 error x = 8 y = 2 z = 8 a = 2 b = 12\n    15 error x = 8 y = 2 z = 8 a = 2 b = 12\n    16 error x = 8 y = 2 z = 8 a = 2 b = 12\n    17 error x = 8 y = 2 z = 8 a = 2 b = 12\n    18 error x = 8 y = 2 z = 8 a = 2 b = 12\n    19 error x = 8 y = 2 z = 8 a = 2 b = 12\n    20 error x = 8 y = 2 z = 8 a = 2 b = 12\n    21 error x = 8 y = 2 z = 8 a = 2 b = 12\n",
+          "text": "k = 22: falha no caso base. Contra-exemplo:\n    0 init x = 2 y = 13 z = 0 a = 2 b = 13\n    1 skip x = 2 y = 13 z = 0 a = 2 b = 13\n    2 right x = 2 y = 13 z = 0 a = 2 b = 13\n    3 skip x = 2 y = 12 z = 2 a = 2 b = 13\n    4 left x = 2 y = 12 z = 2 a = 2 b = 13\n    5 skip x = 4 y = 6 z = 2 a = 2 b = 13\n    6 left x = 4 y = 6 z = 2 a = 2 b = 13\n    7 skip x = 8 y = 3 z = 2 a = 2 b = 13\n    8 right x = 8 y = 3 z = 2 a = 2 b = 13\n    9 skip x = 8 y = 2 z = 10 a = 2 b = 13\n    10 left x = 8 y = 2 z = 10 a = 2 b = 13\n    11 error x = 8 y = 2 z = 10 a = 2 b = 13\n    12 error x = 8 y = 2 z = 10 a = 2 b = 13\n    13 error x = 8 y = 2 z = 10 a = 2 b = 13\n    14 error x = 8 y = 2 z = 10 a = 2 b = 13\n    15 error x = 8 y = 2 z = 10 a = 2 b = 13\n    16 error x = 8 y = 2 z = 10 a = 2 b = 13\n    17 error x = 8 y = 2 z = 10 a = 2 b = 13\n    18 error x = 8 y = 2 z = 10 a = 2 b = 13\n    19 error x = 8 y = 2 z = 10 a = 2 b = 13\n    20 error x = 8 y = 2 z = 10 a = 2 b = 13\n    21 error x = 8 y = 2 z = 10 a = 2 b = 13\n",
           "mimetype": "text/plain"
         }
       ]
@@ -197,7 +197,7 @@
     },
     {
       "id": "nWHF",
-      "code_hash": "99290669cc45c33b1b99f1f62e5cbc25",
+      "code_hash": "39a9e59c1cfd2744648fa33f0b23e7dc",
       "outputs": [
         {
           "type": "data",
@@ -210,19 +210,19 @@
         {
           "type": "stream",
           "name": "stdout",
-          "text": "Tentativa direta com pc != ERROR:\nk = 1: falha no passo! Contra-exemplo:\n    0 left x = 9 y = 0 z = 10 a = 0 b = 0\n    1 error x = 9 y = 0 z = 10 a = 0 b = 0\nk = 2: falha no passo! Contra-exemplo:\n    0 skip x = 5 y = 1 z = 11 a = 10 b = 14\n    1 right x = 5 y = 1 z = 11 a = 10 b = 14\n    2 error x = 5 y = 1 z = 11 a = 10 b = 14\nk = 3: falha no passo! Contra-exemplo:\n    0 right x = 5 y = 2 z = 6 a = 0 b = 0\n    1 skip x = 5 y = 1 z = 11 a = 0 b = 0\n    2 right x = 5 y = 1 z = 11 a = 0 b = 0\n    3 error x = 5 y = 1 z = 11 a = 0 b = 0\nN\u00e3o foi poss\u00edvel provar at\u00e9 k = 3.\n\nInvariante refor\u00e7ado I:\nk = 1: falha no passo! Contra-exemplo:\n    0 right x = 15 y = 0 z = 0 a = 0 b = 0\n    1 skip x = 15 y = 15 z = 15 a = 0 b = 0\nk = 2: propriedade provada.\n",
+          "text": "Tentativa direta com pc != ERROR:\nk = 1: falha no passo! Contra-exemplo:\n    0 right x = 3 y = 0 z = 13 a = 0 b = 0\n    1 error x = 3 y = 0 z = 13 a = 0 b = 0\nk = 2: falha no passo! Contra-exemplo:\n    0 skip x = 15 y = 8 z = 9 a = 0 b = 7\n    1 left x = 15 y = 8 z = 9 a = 0 b = 7\n    2 error x = 15 y = 8 z = 9 a = 0 b = 7\nk = 3: falha no passo! Contra-exemplo:\n    0 init x = 5 y = 8 z = 12 a = 14 b = 8\n    1 skip x = 14 y = 8 z = 0 a = 14 b = 8\n    2 left x = 14 y = 8 z = 0 a = 14 b = 8\n    3 error x = 14 y = 8 z = 0 a = 14 b = 8\nN\u00e3o foi poss\u00edvel provar at\u00e9 k = 3.\n\nInvariante refor\u00e7ado I:\nk = 1: falha no passo! Contra-exemplo:\n    0 right x = 8 y = 0 z = 1 a = 1 b = 1\n    1 skip x = 8 y = 15 z = 9 a = 1 b = 1\nk = 2: propriedade provada.\n",
           "mimetype": "text/plain"
         }
       ]
     },
     {
       "id": "iLit",
-      "code_hash": "4fdfc4190cddd008602644e7d80db0d8",
+      "code_hash": "d70b3b2640273490ed74dc91f1bc85f0",
       "outputs": [
         {
           "type": "data",
           "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"alinea-d-terminacao\">Al\u00ednea d) Termina\u00e7\u00e3o</h2>\n<span class=\"paragraph\">Queremos provar que o programa <strong>termina sempre</strong>, para quaisquer valores de <marimo-tex class=\"arithmatex\">||(a||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(b||)</marimo-tex>. A propriedade \u00e9</span>\n<marimo-tex class=\"arithmatex\">||[\nF\\,(pc = \\text{STOP} \\vee pc = \\text{ERROR})\n||]</marimo-tex><span class=\"paragraph\">ou seja, qualquer execu\u00e7\u00e3o acaba por chegar a <code>stop</code> (resultado calculado) ou a <code>error</code> (overflow).</span>\n<span class=\"paragraph\"><strong>Variante.</strong> Para provar a termina\u00e7\u00e3o usamos um <strong>variante</strong>: um n\u00famero natural que diminui em cada passo do programa. Como um natural n\u00e3o pode diminuir para sempre, o programa tem de parar. Usamos</span>\n<marimo-tex class=\"arithmatex\">||[\nV = 2y + w(pc), \\qquad w(\\text{INIT}) = 2,\\; w(\\text{SKIP}) = 1,\\; w(\\text{LEFT}) = w(\\text{RIGHT}) = 0\n||]</marimo-tex><span class=\"paragraph\">A ideia \u00e9 que <marimo-tex class=\"arithmatex\">||(y||)</marimo-tex> diminui em cada volta do ciclo. O peso <marimo-tex class=\"arithmatex\">||(w(pc)||)</marimo-tex> serve para os passos em que <marimo-tex class=\"arithmatex\">||(y||)</marimo-tex> n\u00e3o muda (de <code>init</code> para <code>skip</code> e de <code>skip</code> para <code>left</code> ou <code>right</code>): nesses passos \u00e9 o peso que diminui.</span>\n<span class=\"paragraph\"><strong>Invariante auxiliar.</strong> Para o variante diminuir sempre, <marimo-tex class=\"arithmatex\">||(y||)</marimo-tex> tem de ter os valores certos em cada nodo: em <code>left</code> \u00e9 par e diferente de 0, e em <code>right</code> \u00e9 \u00edmpar. Provamos isso primeiro com k-indu\u00e7\u00e3o.</span>\n<span class=\"paragraph\"><strong>O que verificamos:</strong></span>\n<ol>\n<li>o invariante auxiliar \u00e9 sempre verdadeiro;</li>\n<li>o variante diminui em todos os passos at\u00e9 o programa terminar;</li>\n<li>o programa nunca fica bloqueado, ou seja, h\u00e1 sempre um passo seguinte.</li>\n</ol>\n<span class=\"paragraph\">Se as tr\u00eas condi\u00e7\u00f5es se verificam, o programa termina sempre.</span></span>"
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"alinea-d-terminacao\">Al\u00ednea (d) - Termina\u00e7\u00e3o</h2>\n<span class=\"paragraph\">Queremos provar que o programa <strong>termina sempre</strong>, para quaisquer valores de <marimo-tex class=\"arithmatex\">||(a||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(b||)</marimo-tex>. A propriedade \u00e9</span>\n<marimo-tex class=\"arithmatex\">||[\nF\\,(pc = \\text{STOP} \\vee pc = \\text{ERROR})\n||]</marimo-tex><span class=\"paragraph\">ou seja, qualquer execu\u00e7\u00e3o acaba por chegar a <code>stop</code> (resultado calculado) ou a <code>error</code> (overflow).</span>\n<span class=\"paragraph\"><strong>Variante.</strong> Para provar a termina\u00e7\u00e3o usamos um <strong>variante</strong>: um n\u00famero natural que diminui em cada passo do programa. Como um natural n\u00e3o pode diminuir para sempre, o programa tem de parar. Usamos</span>\n<marimo-tex class=\"arithmatex\">||[\nV = 2y + w(pc), \\qquad w(\\text{INIT}) = 2,\\; w(\\text{SKIP}) = 1,\\; w(\\text{LEFT}) = w(\\text{RIGHT}) = 0\n||]</marimo-tex><span class=\"paragraph\">A ideia \u00e9 que <marimo-tex class=\"arithmatex\">||(y||)</marimo-tex> diminui em cada volta do ciclo. O peso <marimo-tex class=\"arithmatex\">||(w(pc)||)</marimo-tex> serve para os passos em que <marimo-tex class=\"arithmatex\">||(y||)</marimo-tex> n\u00e3o muda (de <code>init</code> para <code>skip</code> e de <code>skip</code> para <code>left</code> ou <code>right</code>): nesses passos \u00e9 o peso que diminui.</span>\n<span class=\"paragraph\"><strong>Invariante auxiliar.</strong> Para o variante diminuir sempre, <marimo-tex class=\"arithmatex\">||(y||)</marimo-tex> tem de ter os valores certos em cada nodo: em <code>left</code> \u00e9 par e diferente de 0, e em <code>right</code> \u00e9 \u00edmpar. Provamos isso primeiro com k-indu\u00e7\u00e3o.</span>\n<span class=\"paragraph\"><strong>O que verificamos:</strong></span>\n<ol>\n<li>o invariante auxiliar \u00e9 sempre verdadeiro;</li>\n<li>o variante diminui em todos os passos at\u00e9 o programa terminar;</li>\n<li>o programa nunca fica bloqueado, ou seja, h\u00e1 sempre um passo seguinte.</li>\n</ol>\n<span class=\"paragraph\">Se as tr\u00eas condi\u00e7\u00f5es se verificam, o programa termina sempre.</span></span>"
           }
         }
       ],
@@ -230,7 +230,7 @@
     },
     {
       "id": "ZHCJ",
-      "code_hash": "ddb81086f94bf2c134f5b11f89a0b174",
+      "code_hash": "6a3d3cf618815dc1421e3e33664cb323",
       "outputs": [
         {
           "type": "data",

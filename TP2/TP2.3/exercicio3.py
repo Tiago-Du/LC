@@ -68,9 +68,14 @@ def _(mo):
     * **Estado de Erro**: O nodo `ERROR`, que é ativado quando ocorre algum problema (um overflow, por exemplo).
 
     ### 3. Deteção de Overflow
-    Como o Z3 calcula as operações de `BitVec` por omissão módulo $2^n$ (sem dar erros automáticos de hardware), o overflow teve de ser programado de forma explícita:
+    O Z3 calcula os `BitVec` módulo $2^n$ e não assinala erro, por isso o overflow tem de ser detetado à mão.
+
+    Como o programa só trabalha com **inteiros positivos**, tratamos os valores **sem sinal**: há erro quando o resultado não cabe em $n$ bits (o *carry* da ALU, e não o *overflow* com sinal).
+
     * No nodo **left** ($x \leftarrow 2x$), há overflow se $x \geq 2^{n-1}$.
     * No nodo **right** ($z \leftarrow z + x$), há overflow se $z + x < z$.
+
+    Com a leitura com sinal, a alínea c) seria falsa: com $n = 8$, $a = b = 15 < 2^4$, mas $a \cdot b = 225 > 127$.
 
     ### 4. Relação de Transição
     A função `trans(s, p)` define como o programa evolui do estado `s` para o estado seguinte `p`, seguindo estas regras:
@@ -191,10 +196,9 @@ def _(mo):
 
 
 @app.cell
-def _(Solver, declare, init, n, trans):
+def _(Solver, declare, init, n, sat, trans):
     #simula a execução do programa para valores concretos de a e b
     def teste(a, b):
-        #nomes dos nodos, pela mesma ordem dos números INIT=0, SKIP=1, ..., ERROR=5
         nomes = ['init', 'skip', 'left', 'right', 'stop', 'error']
         #número de estados do traço, suficiente para qualquer execução chegar a STOP ou ERROR
         K = 4 * n + 6
@@ -203,16 +207,16 @@ def _(Solver, declare, init, n, trans):
 
         #cria o solver do Z3
         s = Solver()
-        #o primeiro estado é o estado inicial, com os valores de a e b escolhidos
         s.add(init(tr[0]), tr[0]['a'] == a, tr[0]['b'] == b)
-        #cada estado passa para o seguinte através de uma transição válida
         for i in range(K - 1):
             s.add(trans(tr[i], tr[i + 1]))
 
         #o Z3 procura uma execução que cumpra todas as condições
-        s.check()
-        #obtém os valores concretos encontrados pelo Z3
+        if s.check() != sat:
+            print(f'Não foi encontrada nenhuma execução para a = {a}, b = {b}.')
+            return
         m = s.model()
+
         #percorre os estados e imprime o nodo e os valores de x, y, z em cada passo
         for i, e in enumerate(tr):
             #converte o número do nodo no seu nome
@@ -222,10 +226,8 @@ def _(Solver, declare, init, n, trans):
             if pc in ('stop', 'error'):
                 break
 
-    #com n = 4, 3*4 = 12 cabe em 4 bits, por isso deve terminar em STOP com z = 12
     teste(3, 4)
     print('---')
-    #com n = 4, 5*4 = 20 não cabe em 4 bits, por isso deve terminar em ERROR
     teste(5, 4)
     return
 
@@ -251,13 +253,10 @@ def _(mo):
 def _(Not, Or, Solver, sat):
     #imprime um contra-exemplo encontrado pelo Z3, um estado por linha
     def mostra_traco(m, tr):
-        #nomes dos nodos, pela mesma ordem dos números INIT=0, SKIP=1, ..., ERROR=5
         nomes = ['init', 'skip', 'left', 'right', 'stop', 'error']
-        #percorre os estados do traço
         for i, e in enumerate(tr):
             #obtém o número do nodo; model_completion=True dá um valor qualquer às variáveis que o Z3 não fixou
             pc = m.eval(e['pc'], model_completion=True).as_long()
-            #converte o número no nome do nodo; se não for um nodo válido (0 a 5), mostra o número
             pc = nomes[pc] if 0 <= pc < 6 else pc
             #imprime o passo, o nodo e os valores de todas as variáveis
             print('   ', i, pc,
@@ -271,11 +270,8 @@ def _(Not, Or, Solver, sat):
     def kinducao(declare, init, trans, inv, k):
         #caso base: procura uma execução de k estados, a começar no estado inicial, onde a propriedade falhe
         s = Solver()
-        #cria k estados seguidos
         tr = [declare(i) for i in range(k)]
-        #o primeiro estado é o estado inicial
         s.add(init(tr[0]))
-        #cada estado passa para o seguinte através de uma transição válida
         for i in range(k - 1):
             s.add(trans(tr[i], tr[i + 1]))
         #pelo menos um dos k estados viola a propriedade
@@ -324,7 +320,7 @@ def _(Not, Or, Solver, sat):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ##Resultado
+    ## Resultado
     Com **k = 1** a prova falha no passo: o Z3 parte de um estado em `left` com **y** ímpar, que nunca acontece numa execução real (só se entra no nodo `left` com **y** par). Ao dividir **y** por 2 perde-se informação e o invariante deixa de valer no estado seguinte.
 
     Com **k = 2** o Z3 tem de considerar o estado anterior, que é obrigatoriamente `skip` com **y** par. Assim a divisão por 2 é exata e a propriedade fica **provada**.
@@ -334,7 +330,7 @@ def _(mo):
 
 @app.cell
 def _(declare, init, procura_k, trans):
-    #propriedade da alínea b): x*y + z = a*b (a multiplicação de BitVec's é módulo 2^n)
+    #propriedade da alínea b): x*y + z = a*b 
     def inv_b(s):
         return s['x'] * s['y'] + s['z'] == s['a'] * s['b']
 
@@ -347,7 +343,7 @@ def _(declare, init, procura_k, trans):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Alínea (c) - Com a restriçã $a, b < 2^{n/2}$, o produto $a \cdot b$ cabe em **n** bits.
+    ## Alínea (c) - Com a restrição $a, b < 2^{n/2}$, o produto $a \cdot b$ cabe em **n** bits.
 
     Tentar provar diretamente nunca estou em `error` não funciona, pois a propriedade é verdadeira, mas o passo de indução pode partir de estados impossíveis (com $x$ e $z$ muito grandes) que levam a um overflow.
 
@@ -412,28 +408,19 @@ def _(
     #limite 2^(n/2) como BitVec de n bits (com n = 4 vale 4); // é a divisão inteira
     LIM = BitVecVal(2 ** (n // 2), n)
 
-    #novo estado inicial: o estado inicial original com a < 2^(n/2) e b < 2^(n/2)
     def init_c(s):
         return And(init(s), ULT(s['a'], LIM), ULT(s['b'], LIM))
 
     #invariante reforçado: implica que não há erro e é indutivo
     def inv_c(s):
-        #estende x, y, z, a, b para 2n bits com zeros à esquerda, sem mudar o seu valor
         X, Y, Z = ZeroExt(n, s['x']), ZeroExt(n, s['y']), ZeroExt(n, s['z'])
         A, B = ZeroExt(n, s['a']), ZeroExt(n, s['b'])
-        #não está no estado de erro
         return And(Not(error(s)),
-                   #a e b continuam abaixo do limite (o passo da indução não parte do estado inicial)
-                   ULT(s['a'], LIM), ULT(s['b'], LIM),
-                   #x*y + z = a*b em 2n bits, onde o produto nunca dá a volta, ou seja, igualdade entre inteiros
-                   X * Y + Z == A * B)
+                   ULT(s['a'], LIM), ULT(s['b'], LIM), X * Y + Z == A * B)
 
-    #a propriedade "não há erro" sozinha não é indutiva: espera-se que falhe no passo para k = 1, 2, 3
     print("Tentativa direta com pc != ERROR:")
     procura_k(declare, init_c, trans, lambda s: Not(error(s)), 3)
     print()
-    #o invariante reforçado é indutivo: espera-se que fique provado com k = 2
-    #como inclui Not(error(s)), provar inv_c prova que o estado de erro nunca é atingido
     print("Invariante reforçado I:")
     procura_k(declare, init_c, trans, inv_c, 4)
     return
@@ -442,7 +429,7 @@ def _(
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Alínea d) Terminação
+    ## Alínea (d) - Terminação
 
     Queremos provar que o programa **termina sempre**, para quaisquer valores de $a$ e $b$. A propriedade é
 
@@ -505,11 +492,8 @@ def _(
 
     #invariante auxiliar J: diz que valores y pode ter em cada nodo
     def inv_J(s):
-        #em INIT, y ainda é igual a b
         return And(Implies(s['pc'] == INIT, s['y'] == s['b']),
-                   #em LEFT, y é diferente de 0 e par
                    Implies(s['pc'] == LEFT, And(s['y'] != 0, par(s['y']))),
-                   #em RIGHT, y é ímpar
                    Implies(s['pc'] == RIGHT, Not(par(s['y']))))
 
     #variante V = 2*y + w(pc), um número natural que diminui em cada transição até o programa terminar
@@ -523,11 +507,11 @@ def _(
         #estende y para n+2 bits, multiplica por 2 e soma o peso do nodo
         return ZeroExt(2, s['y']) * BitVecVal(2, m) + w
 
-    #1. prova por k-indução que J é invariante
+    #prova por k-indução que J é invariante
     print('1. Invariante auxiliar J:')
     res_J = kinducao(declare, init, trans, inv_J, 1)
 
-    #2. verifica que o variante diminui em todas as transições que partem de estados não terminais
+    #verifica que o variante diminui em todas as transições que partem de estados não terminais
     #s0 é um estado qualquer e s1 o estado seguinte
     s0, s1 = declare('d0'), declare('d1')
     sol = Solver()
@@ -539,7 +523,7 @@ def _(
     decresce = sol.check() == unsat
     print('2. Decréscimo do variante:', 'válido' if decresce else 'falha')
 
-    #3. verifica que nenhum estado não terminal fica bloqueado, isto é, todos têm um estado seguinte
+    #verifica que nenhum estado não terminal fica bloqueado, isto é, todos têm um estado seguinte
     sol = Solver()
     #s0 é um estado não terminal (nodo entre INIT e RIGHT) que satisfaz J
     sol.add(s0['pc'] >= INIT, s0['pc'] <= RIGHT, inv_J(s0))
