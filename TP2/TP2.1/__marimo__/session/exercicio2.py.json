@@ -1,0 +1,239 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.25.2",
+    "script_metadata_hash": null
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "38c97ecd7336f30b3c38fc09d1d67f15",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"tp2-exercicio-1-game-of-life\">TP2 - Exerc\u00edcio 1 - \"Game of Life\"</h1>\n<ul>\n<li>Miguel de Matos Po\u00e7o Cabral Gon\u00e7alves (A110879)</li>\n<li>Tiago Du (A112235)</li>\n</ul>\n<span class=\"paragraph\">Importamos o marimo, o m\u00f3dulo <code>random</code> e as fun\u00e7\u00f5es do Z3. Os par\u00e2metros do problema s\u00e3o:</span>\n<ul>\n<li><strong>N</strong>: dimens\u00e3o da grelha de c\u00e9lulas normais (o enunciado exige <marimo-tex class=\"arithmatex\">||(N &gt; 16||)</marimo-tex>);</li>\n<li><strong>MODO</strong>: escolhe a rela\u00e7\u00e3o de transi\u00e7\u00e3o da FSM, <code>'sincrono'</code> ou <code>'assincrono'</code>;</li>\n<li><strong>SEMENTE</strong>: semente do gerador aleat\u00f3rio das c\u00e9lulas iniciais, para os resultados serem reprodut\u00edveis.</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "7373d5116c5353d73696788455043614",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "4b5b39f5559c8b96971a89ad92a7b61f",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"alinea-a-construcao-da-fsm\">Al\u00ednea (a) - Constru\u00e7\u00e3o da FSM</h2>\n<h3 id=\"1-as-celulas\">1. As c\u00e9lulas</h3>\n<span class=\"paragraph\">A grelha tem \u00edndices de <marimo-tex class=\"arithmatex\">||(0||)</marimo-tex> a <marimo-tex class=\"arithmatex\">||(N+1||)</marimo-tex> e tr\u00eas tipos de c\u00e9lulas:</span>\n<ul>\n<li><strong>normais</strong>: <marimo-tex class=\"arithmatex\">||(1 \\le i, j \\le N||)</marimo-tex>, s\u00e3o as \u00fanicas que mudam de estado;</li>\n<li><strong>iniciais</strong> (<marimo-tex class=\"arithmatex\">||(2N+1||)</marimo-tex> c\u00e9lulas): um dos \u00edndices \u00e9 <marimo-tex class=\"arithmatex\">||(0||)</marimo-tex> e o outro est\u00e1 entre <marimo-tex class=\"arithmatex\">||(0||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(N||)</marimo-tex>. O seu valor \u00e9 sorteado no in\u00edcio, com probabilidade <marimo-tex class=\"arithmatex\">||(1/2||)</marimo-tex> de estarem vivas, e depois nunca muda;</li>\n<li><strong>finais</strong> (<marimo-tex class=\"arithmatex\">||(2N+3||)</marimo-tex> c\u00e9lulas): um dos \u00edndices \u00e9 <marimo-tex class=\"arithmatex\">||(N+1||)</marimo-tex> e n\u00e3o s\u00e3o iniciais. Est\u00e3o sempre mortas.</li>\n</ul>\n<h3 id=\"2-estado-estado-inicial-e-estado-de-erro\">2. Estado, estado inicial e estado de erro</h3>\n<ul>\n<li><strong>Estado</strong>: o valor (<code>Bool</code>, viva = <code>True</code>) de cada uma das <marimo-tex class=\"arithmatex\">||(N^2||)</marimo-tex> c\u00e9lulas normais. As iniciais e as finais s\u00e3o constantes e n\u00e3o fazem parte do estado.</li>\n<li><strong>Estado inicial</strong>: est\u00e3o vivas apenas as c\u00e9lulas normais com <marimo-tex class=\"arithmatex\">||(i, j \\le 3||)</marimo-tex>.</li>\n<li><strong>Estado de erro</strong>: todas as c\u00e9lulas normais est\u00e3o mortas.</li>\n</ul>\n<h3 id=\"3-regra-b3s23\">3. Regra B3/S23</h3>\n<span class=\"paragraph\">Cada c\u00e9lula tem 8 vizinhos, as c\u00e9lulas a dist\u00e2ncia <marimo-tex class=\"arithmatex\">||(\\max(|i_0 - i_1|, |j_0 - j_1|) = 1||)</marimo-tex>. Seja <marimo-tex class=\"arithmatex\">||(v||)</marimo-tex> o n\u00famero de vizinhos vivos. O novo valor da c\u00e9lula \u00e9</span>\n<marimo-tex class=\"arithmatex\">||[\nv = 3 \\;\\vee\\; (\\text{viva} \\wedge v = 2)\n||]</marimo-tex><h3 id=\"4-relacao-de-transicao\">4. Rela\u00e7\u00e3o de transi\u00e7\u00e3o</h3>\n<span class=\"paragraph\">O par\u00e2metro <code>MODO</code> escolhe uma de duas rela\u00e7\u00f5es:</span>\n<ul>\n<li><strong>s\u00edncrona</strong>: todas as c\u00e9lulas normais passam ao valor dado pela regra, ao mesmo tempo;</li>\n<li><strong>ass\u00edncrona</strong>: uma e s\u00f3 uma c\u00e9lula normal muda de valor. \u00c9 escolhida de forma n\u00e3o determinista entre as c\u00e9lulas cuja regra manda mudar. Para isso, cada estado tem uma vari\u00e1vel <code>sel</code> que indica qual \u00e9 a c\u00e9lula escolhida. Se nenhuma c\u00e9lula puder mudar (configura\u00e7\u00e3o est\u00e1vel), o estado mant\u00e9m-se, para que haja sempre um estado seguinte.</li>\n</ul></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "1da10552ca529ddf06b5e708c71132b1",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "01003d63411b84d028cc1f5753f1ef50",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"teste-do-modelo\">Teste do modelo</h3>\n<span class=\"paragraph\">Para confirmar que a FSM se comporta como esperado, simulamos os primeiros passos a partir do estado inicial, no modo escolhido em <code>MODO</code>. Cada grelha inclui a moldura: a linha e a coluna <marimo-tex class=\"arithmatex\">||(0||)</marimo-tex> (c\u00e9lulas iniciais) e a linha e a coluna <marimo-tex class=\"arithmatex\">||(N+1||)</marimo-tex> (c\u00e9lulas finais). <code>#</code> \u00e9 uma c\u00e9lula viva e <code>.</code> uma c\u00e9lula morta.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "2e2735b7dbf0ffb9c5e92c742a31d163",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Modo: sincrono\nestado 0              estado 1              estado 2              estado 3           \n#...##........#.#..   #...##........#.#..   #...##........#.#..   #...##........#.#..\n####...............   #..................   #...##.............   #...##.............\n.###...............   ....#..............   ...................   ....#..............\n.###...............   .#.#...............   .#.#...............   .#.................\n...................   .##................   .##................   .##................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "Xref",
+      "code_hash": "f408e7438f468a80281d2d0273291909",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"alinea-b-propriedades\">Al\u00ednea (b) - Propriedades</h2>\n<span class=\"paragraph\"><strong>k-indu\u00e7\u00e3o.</strong> Para provar que uma propriedade <marimo-tex class=\"arithmatex\">||(\\varphi||)</marimo-tex> vale em todos os estados ating\u00edveis usamos k-indu\u00e7\u00e3o:</span>\n<ul>\n<li><strong>Caso base:</strong> <marimo-tex class=\"arithmatex\">||(\\varphi||)</marimo-tex> vale nos primeiros <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> estados de qualquer execu\u00e7\u00e3o que comece no estado inicial. Se falhar, h\u00e1 uma execu\u00e7\u00e3o real que viola <marimo-tex class=\"arithmatex\">||(\\varphi||)</marimo-tex> (contra-exemplo).</li>\n<li><strong>Passo:</strong> se <marimo-tex class=\"arithmatex\">||(\\varphi||)</marimo-tex> vale em <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> estados consecutivos, vale no seguinte. Se falhar, o contra-exemplo pode partir de estados inating\u00edveis e o resultado \u00e9 inconclusivo.</li>\n</ul>\n<span class=\"paragraph\">Com um <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> grande, o caso base funciona como <em>bounded model checking</em>: procura uma execu\u00e7\u00e3o de at\u00e9 <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> estados que viole a propriedade.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "b7b2723a8a586f615c132af89411fffe",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "aeabce857ee4aa84afb6469cc0ccbb07",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"bi-nunca-se-alcanca-o-estado-de-erro\">(b.i) Nunca se alcan\u00e7a o estado de erro</h3>\n<span class=\"paragraph\"><strong>Modo s\u00edncrono.</strong> A transi\u00e7\u00e3o s\u00edncrona \u00e9 <strong>determinista</strong>: a partir do estado inicial h\u00e1 uma \u00fanica execu\u00e7\u00e3o. Como o n\u00famero de estados \u00e9 finito, essa execu\u00e7\u00e3o acaba por repetir um estado e, a partir da\u00ed, entra num ciclo. Por isso calculamos a execu\u00e7\u00e3o passo a passo com o Z3 at\u00e9 encontrar um estado repetido. Nesse momento conhecemos <strong>todos</strong> os estados ating\u00edveis, e basta ver se algum \u00e9 o estado de erro. Isto \u00e9 uma prova completa, e n\u00e3o apenas um teste.</span>\n<span class=\"paragraph\"><strong>Modo ass\u00edncrono.</strong> A transi\u00e7\u00e3o ass\u00edncrona n\u00e3o \u00e9 determinista, por isso aplicamos a k-indu\u00e7\u00e3o \u00e0 propriedade <marimo-tex class=\"arithmatex\">||(\\neg\\,\\text{erro}||)</marimo-tex>. O caso base com <marimo-tex class=\"arithmatex\">||(k||)</marimo-tex> grande procura uma ordem de atualiza\u00e7\u00f5es que mate todas as c\u00e9lulas.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "239b8658fd0428661414efed8f57bf5c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Modo s\u00edncrono:\nestados distintos atingidos: 41\na execu\u00e7\u00e3o entra num ciclo no estado 40, com per\u00edodo 1\no estado de erro nunca \u00e9 atingido\n\nprimeiro estado do ciclo:\n#...##........#.#..\n#...##.............\n...................\n...................\n.#.................\n#.#................\n##.................\n...................\n...................\n...................\n...................\n...................\n#..................\n#..................\n...................\n#..................\n#..................\n...................\n...................\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "Kclp",
+      "code_hash": "3f863cc0d08c614327c27602f085dd0d",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Modo ass\u00edncrono:\nk = 14: falha no caso base. Contra-exemplo:\nestado 0              estado 1              estado 2              estado 3           \n#...##........#.#..   #...##........#.#..   #...##........#.#..   #...##........#.#..\n####...............   #.##...............   #.##...............   #.##...............\n.###...............   .###...............   .#.#...............   ...#...............\n.###...............   .###...............   .###...............   .###...............\n...................   ...................   ...................   ...................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n\nestado 4              estado 5              estado 6              estado 7           \n#...##........#.#..   #...##........#.#..   #...##........#.#..   #...##........#.#..\n#.##...............   #..#...............   #..#...............   #..#...............\n...................   ...................   ...#...............   .#.#...............\n.###...............   .###...............   .###...............   .###...............\n...................   ...................   ...................   ...................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n\nestado 8              estado 9              estado 10             estado 11          \n#...##........#.#..   #...##........#.#..   #...##........#.#..   #...##........#.#..\n#..#...............   #..#...............   #..#...............   #..#...............\n.#.#...............   .#.#...............   .#.#...............   .#.................\n.#.#...............   ...#...............   ...................   ...................\n...................   ...................   ...................   ...................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n#..................   #..................   #..................   #..................\n#..................   #..................   #..................   #..................\n...................   ...................   ...................   ...................\n...................   ...................   ...................   ...................\n\nestado 12             estado 13          \n#...##........#.#..   #...##........#.#..\n#..#...............   #..................\n...................   ...................\n...................   ...................\n...................   ...................\n#..................   #..................\n#..................   #..................\n...................   ...................\n...................   ...................\n...................   ...................\n...................   ...................\n...................   ...................\n#..................   #..................\n#..................   #..................\n...................   ...................\n#..................   #..................\n#..................   #..................\n...................   ...................\n...................   ...................\n\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "emfo",
+      "code_hash": "0fca785dd29ac2dabf83e2a017f32b48",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h3 id=\"bii-nenhuma-celula-normal-esta-permanentemente-morta-ou-permanentemente-viva\">(b.ii) Nenhuma c\u00e9lula normal est\u00e1 permanentemente morta ou permanentemente viva</h3>\n<span class=\"paragraph\"><strong>Interpreta\u00e7\u00e3o.</strong> Uma c\u00e9lula <marimo-tex class=\"arithmatex\">||(c||)</marimo-tex> est\u00e1 <em>permanentemente morta</em> numa execu\u00e7\u00e3o se est\u00e1 morta em todos os estados dessa execu\u00e7\u00e3o (<marimo-tex class=\"arithmatex\">||(G\\,\\neg c||)</marimo-tex>), e <em>permanentemente viva</em> se est\u00e1 sempre viva (<marimo-tex class=\"arithmatex\">||(G\\,c||)</marimo-tex>). A propriedade afirma que isto n\u00e3o acontece para nenhuma c\u00e9lula, em nenhuma execu\u00e7\u00e3o. Um contra-exemplo \u00e9 uma execu\u00e7\u00e3o <strong>infinita</strong> e uma c\u00e9lula com valor constante ao longo dela. Consideramos tamb\u00e9m a leitura mais fraca \"a partir de certo instante\" (<marimo-tex class=\"arithmatex\">||(F\\,G\\,\\neg c||)</marimo-tex> ou <marimo-tex class=\"arithmatex\">||(F\\,G\\,c||)</marimo-tex>).</span>\n<span class=\"paragraph\"><strong>Modo s\u00edncrono.</strong> Reutilizamos a execu\u00e7\u00e3o completa calculada em (b.i): sabemos que c\u00e9lulas nunca mudam ao longo de toda a execu\u00e7\u00e3o e quais ficam constantes dentro do ciclo final.</span>\n<span class=\"paragraph\"><strong>Modo ass\u00edncrono.</strong> Uma execu\u00e7\u00e3o infinita num sistema finito pode sempre ser apresentada como um <strong>la\u00e7o</strong>: um caminho <marimo-tex class=\"arithmatex\">||(s_0, \\dots, s_K||)</marimo-tex> a partir do estado inicial em que <marimo-tex class=\"arithmatex\">||(s_K = s_t||)</marimo-tex> para algum <marimo-tex class=\"arithmatex\">||(t &lt; K||)</marimo-tex>, e que depois se repete para sempre. Pedimos ao Z3 um la\u00e7o com at\u00e9 <marimo-tex class=\"arithmatex\">||(K||)</marimo-tex> transi\u00e7\u00f5es em que alguma c\u00e9lula tenha sempre o mesmo valor.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Hstk",
+      "code_hash": "931f7f0557fae7d1e4cec6b57f396dfe",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Modo s\u00edncrono:\nc\u00e9lulas sempre mortas (G \u00acc): 238, por exemplo [(1, 8), (1, 9), (1, 10), (1, 11), (1, 12)]\nc\u00e9lulas sempre vivas (G c): 0, por exemplo []\nc\u00e9lulas mortas a partir do ciclo (F G \u00acc): 284, por exemplo [(1, 1), (1, 2), (1, 3), (1, 6), (1, 7)]\nc\u00e9lulas vivas a partir do ciclo (F G c): 5, por exemplo [(1, 4), (1, 5), (4, 1), (5, 2), (6, 1)]\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "nWHF",
+      "code_hash": "df344837872303baba11bc1b4bac7605",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "Modo ass\u00edncrono:\nencontrado um la\u00e7o com 6 transi\u00e7\u00f5es, que volta ao estado 5\nc\u00e9lulas com valor constante ao longo de toda a execu\u00e7\u00e3o: 284, por exemplo [(1, 2), (1, 3), (1, 4), (1, 5), (1, 6)]\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "iLit",
+      "code_hash": "63b4c0ed7b0afc3667250ffb7fe3fb97",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"conclusao\">Conclus\u00e3o</h2>\n<span class=\"paragraph\">Constru\u00edmos uma FSM em Z3 para o Game of Life numa grelha <marimo-tex class=\"arithmatex\">||({N \\times N}||)</marimo-tex> com moldura de c\u00e9lulas iniciais (aleat\u00f3rias e constantes) e finais (mortas), com duas rela\u00e7\u00f5es de transi\u00e7\u00e3o escolhidas pelo par\u00e2metro <code>MODO</code>: s\u00edncrona (todas as c\u00e9lulas ao mesmo tempo) e ass\u00edncrona (uma s\u00f3 c\u00e9lula muda em cada passo).</span>\n<span class=\"paragraph\"><strong>(b.i) Nunca se alcan\u00e7a o estado de erro</strong></span>\n<ul>\n<li>modo s\u00edncrono: a propriedade \u00e9 <strong>verdadeira</strong>: a execu\u00e7\u00e3o completa foi calculada e nenhum estado \u00e9 o de erro.</li>\n<li>modo ass\u00edncrono: a propriedade \u00e9 <strong>falsa</strong>: o Z3 encontrou uma execu\u00e7\u00e3o com at\u00e9 14 estados que chega ao estado de erro.</li>\n</ul>\n<span class=\"paragraph\"><strong>(b.ii) Nenhuma c\u00e9lula est\u00e1 permanentemente morta ou viva</strong></span>\n<ul>\n<li>modo s\u00edncrono: a propriedade \u00e9 <strong>falsa</strong>: 238 c\u00e9lulas est\u00e3o sempre mortas e 0 sempre vivas; no ciclo final, 284 ficam mortas e 5 ficam vivas para sempre.</li>\n<li>modo ass\u00edncrono: a propriedade \u00e9 <strong>falsa</strong>: o Z3 encontrou uma execu\u00e7\u00e3o infinita (la\u00e7o com 6 transi\u00e7\u00f5es) em que uma c\u00e9lula nunca muda.</li>\n</ul>\n<span class=\"paragraph\">Os resultados dependem dos valores sorteados para as c\u00e9lulas iniciais (par\u00e2metro <code>SEMENTE</code>).</span></span>"
+          }
+        }
+      ],
+      "console": []
+    }
+  ]
+}
