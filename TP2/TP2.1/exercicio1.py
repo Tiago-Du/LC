@@ -410,7 +410,6 @@ def _(
         print(f'não foi encontrado nenhum laço até {K_LACO} transições (resultado inconclusivo)')
     return K_LACO, laco_assinc
 
-
 @app.cell
 def _(
     K_ERRO,
