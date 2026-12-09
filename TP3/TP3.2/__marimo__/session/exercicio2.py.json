@@ -7,15 +7,8 @@
   "cells": [
     {
       "id": "Hbol",
-      "code_hash": "314c308748c83beb4740ca130aaa0dd7",
-      "outputs": [
-        {
-          "type": "data",
-          "data": {
-            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"tp32-raiz-quadrada-inteira\">TP3.2 - Raiz quadrada inteira</h2>\n<ul>\n<li>Miguel de Matos Po\u00e7o Cabral Gon\u00e7alves (A110879)</li>\n<li>Tiago Du (A112235)</li>\n</ul>\n<span class=\"paragraph\">Neste exerc\u00edcio verifica-se a seguran\u00e7a e a termina\u00e7\u00e3o de um programa que calcula a\nraiz quadrada inteira de <marimo-tex class=\"arithmatex\">||(n||)</marimo-tex>, ou seja, o maior <marimo-tex class=\"arithmatex\">||(r||)</marimo-tex> tal que <marimo-tex class=\"arithmatex\">||(r^2 \\le n||)</marimo-tex>:</span>\n<div class=\"language-cbmbas codehilite\"><pre><span></span><code><span class=\"mf\">1</span><span class=\"w\">  </span><span class=\"kr\">INPUT</span><span class=\"w\"> </span><span class=\"n\">n</span>\n<span class=\"mf\">2</span><span class=\"w\">  </span><span class=\"n\">assume</span><span class=\"w\"> </span><span class=\"mf\">0</span><span class=\"w\"> </span><span class=\"o\">&lt;=</span><span class=\"w\"> </span><span class=\"n\">n</span><span class=\"w\"> </span><span class=\"o\">&lt;</span><span class=\"w\"> </span><span class=\"n\">B</span>\n<span class=\"mf\">3</span><span class=\"w\">  </span><span class=\"n\">r</span><span class=\"p\">,</span><span class=\"w\"> </span><span class=\"n\">s</span><span class=\"p\">,</span><span class=\"w\"> </span><span class=\"n\">t</span><span class=\"w\"> </span><span class=\"o\">=</span><span class=\"w\"> </span><span class=\"mf\">0</span><span class=\"p\">,</span><span class=\"w\"> </span><span class=\"mf\">1</span><span class=\"p\">,</span><span class=\"w\"> </span><span class=\"mf\">1</span>\n<span class=\"mf\">4</span><span class=\"w\">  </span><span class=\"n\">while</span><span class=\"w\"> </span><span class=\"n\">s</span><span class=\"w\"> </span><span class=\"o\">&lt;=</span><span class=\"w\"> </span><span class=\"n\">n</span><span class=\"p\">:</span>\n<span class=\"mf\">5</span><span class=\"w\">      </span><span class=\"n\">r</span><span class=\"p\">,</span><span class=\"w\"> </span><span class=\"n\">t</span><span class=\"w\"> </span><span class=\"o\">=</span><span class=\"w\"> </span><span class=\"n\">r</span><span class=\"w\"> </span><span class=\"o\">+</span><span class=\"w\"> </span><span class=\"mf\">1</span><span class=\"p\">,</span><span class=\"w\"> </span><span class=\"n\">t</span><span class=\"w\"> </span><span class=\"o\">+</span><span class=\"w\"> </span><span class=\"mf\">2</span>\n<span class=\"mf\">6</span><span class=\"w\">      </span><span class=\"n\">s</span><span class=\"w\"> </span><span class=\"o\">=</span><span class=\"w\"> </span><span class=\"n\">s</span><span class=\"w\"> </span><span class=\"o\">+</span><span class=\"w\"> </span><span class=\"n\">t</span>\n<span class=\"mf\">7</span><span class=\"w\">  </span><span class=\"n\">OUTPUT</span><span class=\"w\"> </span><span class=\"n\">r</span>\n<span class=\"mf\">8</span><span class=\"w\">  </span><span class=\"n\">assert</span><span class=\"w\"> </span><span class=\"n\">r</span><span class=\"o\">^</span><span class=\"mf\">2</span><span class=\"w\"> </span><span class=\"o\">&lt;=</span><span class=\"w\"> </span><span class=\"n\">n</span><span class=\"w\"> </span><span class=\"o\">&lt;</span><span class=\"w\"> </span><span class=\"p\">(</span><span class=\"n\">r</span><span class=\"o\">+</span><span class=\"mf\">1</span><span class=\"p\">)</span><span class=\"o\">^</span><span class=\"mf\">2</span>\n</code></pre></div>\n<span class=\"paragraph\">O programa n\u00e3o faz multiplica\u00e7\u00f5es: usa o facto de os quadrados perfeitos crescerem por n\u00fameros\n\u00edmpares sucessivos (<marimo-tex class=\"arithmatex\">||(1, 4, 9, 16, \\dots||)</marimo-tex> sobem <marimo-tex class=\"arithmatex\">||(+3, +5, +7, \\dots||)</marimo-tex>). Ao longo do ciclo mant\u00e9m-se\n<marimo-tex class=\"arithmatex\">||(s = (r+1)^2||)</marimo-tex> e <marimo-tex class=\"arithmatex\">||(t = 2r+1||)</marimo-tex>.</span>\n<span class=\"paragraph\">As vari\u00e1veis s\u00e3o inteiros sem sinal de <marimo-tex class=\"arithmatex\">||(w||)</marimo-tex> bits (<marimo-tex class=\"arithmatex\">||(w||)</marimo-tex> par), por isso s\u00f3 representam valores at\u00e9\n<marimo-tex class=\"arithmatex\">||(2^w - 1||)</marimo-tex>. O <strong>estado de erro</strong> \u00e9 o <em>overflow</em> na soma <marimo-tex class=\"arithmatex\">||(s + t||)</marimo-tex>.</span>\n<span class=\"paragraph\"><strong>Objetivos:</strong></span>\n<ol>\n<li>Modelar o programa como um <strong>CFA</strong> e calcular a <strong>weakest pre-condition</strong> de cada local.</li>\n<li>Escrever os sistemas de <strong>CHCs</strong> (orientado \u00e0s pr\u00e9 e \u00e0s p\u00f3s-condi\u00e7\u00f5es) e resolv\u00ea-los com o\n   <strong>Spacer</strong> em <code>BitVec</code> e <code>Int</code>, documentando os limites encontrados.</li>\n<li>Determinar o <strong>maior <marimo-tex class=\"arithmatex\">||(B||)</marimo-tex></strong> em fun\u00e7\u00e3o de <marimo-tex class=\"arithmatex\">||(w||)</marimo-tex> para o qual o erro \u00e9 inacess\u00edvel, e provar que o\n   programa \u00e9 seguro para <marimo-tex class=\"arithmatex\">||(B||)</marimo-tex> e inseguro para <marimo-tex class=\"arithmatex\">||(B+1||)</marimo-tex>.</li>\n<li>Provar que o programa <strong>termina sempre</strong>, com uma fun\u00e7\u00e3o de <em>ranking</em> codificada em CHCs.</li>\n</ol></span>"
-          }
-        }
-      ],
+      "code_hash": "1f3c6688766e041a6b2434ddc0018a20",
+      "outputs": [],
       "console": []
     },
     {
@@ -160,6 +153,19 @@
       "id": "ZBYS",
       "code_hash": null,
       "outputs": [],
+      "console": []
+    },
+    {
+      "id": "bWin",
+      "code_hash": "db8f5822800fda13aa89cac8bfa4d3b3",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><ul>\n<li>Link LLM's: <a href=\"https://share.gemini.google/RGqZ8t0EQqhJ\" rel=\"noopener noreferrer\" target=\"_blank\">https://share.gemini.google/RGqZ8t0EQqhJ</a></li>\n</ul></span>"
+          }
+        }
+      ],
       "console": []
     }
   ]

@@ -682,5 +682,12 @@ def _(terminacao):
     terminacao()
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    * Link LLM's: https://share.gemini.google/RGqZ8t0EQqhJ
+    """)
+
+
 if __name__ == "__main__":
     app.run()

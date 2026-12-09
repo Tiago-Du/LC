@@ -8,7 +8,7 @@
 
 import marimo
 
-__generated_with = "0.25.1"
+__generated_with = "0.26.0"
 app = marimo.App(width="medium")
 
 
@@ -19,7 +19,6 @@ def _(mo):
     * Miguel de Matos Poço Cabral Gonçalves (A110879)
     * Tiago Du (A112235)
     """)
-    return
 
 
 @app.cell
@@ -95,7 +94,6 @@ def _(mo):
     | 4 | Variante com perda do testemunho | `Anel(perda=True)`, `bmc`, `item4` |
     | 5 | Comparação PDR / interpolantes / Spacer | `corre_spacer`, `item5` |
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -110,7 +108,6 @@ def _(mo):
     de `cap4_1_mc_interpolantes.py`, incluindo `model_check` e `itp_spacer`.
     O resultado fica em cache para só se extrair uma vez.
     """)
-    return
 
 
 @app.cell
@@ -164,7 +161,7 @@ def _(ast, os, z3):
                                      "unsat", "iguais", "model_check"])
         return _cache["itp"]
 
-    return carrega, interpolantes, pdr_lia
+    return interpolantes, pdr_lia
 
 
 @app.cell(hide_code=True)
@@ -195,7 +192,6 @@ def _(mo):
     modelos do Z3 em estados legíveis (`p0:w  p1:ct ...`) e descobrem que regra
     levou de um estado ao seguinte.
     """)
-    return
 
 
 @app.cell
@@ -318,7 +314,7 @@ def _(z3):
                 linhas.append(f"    {k}: {self.mostra(st)}{reg}")
             return "\n".join(linhas)
 
-    return Anel, SFOTS
+    return (Anel,)
 
 
 @app.cell(hide_code=True)
@@ -339,7 +335,6 @@ def _(mo):
       conjuntos de topo. É a medida usada no item 5.
     * `ok(d)` e `cabecalho(t)`: formatação das mensagens.
     """)
-    return
 
 
 @app.cell
@@ -417,7 +412,6 @@ def _(mo):
     tem os seus próprios controlos e mostra as linhas da tabela à medida que
     ficam prontas, porque é o mais demorado.
     """)
-    return
 
 
 @app.cell
@@ -467,7 +461,6 @@ def _(mo):
     3. O invariante manual (`no máximo um testemunho` e $c_i \to t_i$) é
        indutivo e exclui o erro, verificado de forma independente.
     """)
-    return
 
 
 @app.cell
@@ -494,7 +487,6 @@ def _(Anel, bmc, cabecalho, ok, unsat, verifica_invariante):
 def _(N_ui, captura, item1, mo):
     _saida = captura(item1, N_ui.value)
     mo.md(f"```text\n{_saida}\n```")
-    return
 
 
 @app.cell(hide_code=True)
@@ -528,7 +520,6 @@ def _(mo):
       $k = 1$, $k = 2$ e o último $k$ testado, e indica o primeiro $k$ para o
       qual a propriedade é provada, se existir.
     """)
-    return
 
 
 @app.cell
@@ -610,7 +601,6 @@ def _(Anel, cabecalho, unsat, z3):
 def _(N_ui, captura, item2, mo):
     _saida = captura(item2, N_ui.value)
     mo.md(f"```text\n{_saida}\n```")
-    return
 
 
 @app.cell(hide_code=True)
@@ -648,7 +638,6 @@ def _(mo):
     `verifica_certificado` confirma de forma independente as três condições e
     ainda que não há traços de $I$ a $E$ com menos de $n + m$ transições.
     """)
-    return
 
 
 @app.cell
@@ -692,7 +681,7 @@ def _(pdr_lia, time, z3):
         res, tst = p.resolve()
         return p, res, tst, time.time() - t0
 
-    return CFA, corre_pdr
+    return (corre_pdr,)
 
 
 @app.cell
@@ -783,7 +772,6 @@ def _(
 def _(N_ui, captura, item3, mo):
     _saida = captura(item3, N_ui.value)
     mo.md(f"```text\n{_saida}\n```")
-    return
 
 
 @app.cell(hide_code=True)
@@ -796,7 +784,6 @@ def _(mo):
     é $S \vee R_{<n}$ (estados alcançáveis em menos de $n$ passos), e as quatro
     condições de `verifica_certificado` provam a segurança.
     """)
-    return
 
 
 @app.cell(hide_code=True)
@@ -821,17 +808,10 @@ def _(mo):
     4. Como confirmação, o BMC no sistema **original** (sem `regenerar`) não
        encontra erro até ao mesmo limite.
     """)
-    return
 
 
 @app.cell
-def _(
-    Anel,
-    bmc,
-    cabecalho,
-    corre_interpolantes,
-    corre_pdr,
-):
+def _(Anel, bmc, cabecalho, corre_interpolantes, corre_pdr):
     def item4(N=3):
         cabecalho(f"ITEM 4 — variante com regeneração do testemunho (N = {N})")
         ai, ab = Anel(N, inteiro=True, perda=True), Anel(N, perda=True)
@@ -861,7 +841,6 @@ def _(
 def _(N_ui, captura, item4, mo):
     _saida = captura(item4, N_ui.value)
     mo.md(f"```text\n{_saida}\n```")
-    return
 
 
 @app.cell(hide_code=True)
@@ -897,19 +876,10 @@ def _(mo):
     ao carregar no botão e as linhas da tabela aparecem à medida que ficam
     prontas. Para interromper, use o botão de parar da célula.
     """)
-    return
 
 
 @app.cell
-def _(
-    Anel,
-    cabecalho,
-    corre_interpolantes,
-    corre_pdr,
-    tamanho,
-    time,
-    z3,
-):
+def _(Anel, cabecalho, corre_interpolantes, corre_pdr, tamanho, time, z3):
     def corre_spacer(a, timeout_ms=60_000):
         """O mesmo SFOTS como CHCs lineares com um predicado P(X): I -> P, P ∧ T -> P', P ∧ E -> ⊥."""
         sf = a.sfots
@@ -981,7 +951,13 @@ def _(mo):
 def _(captura_ao_vivo, corre5, item5, max_N_ui, mo):
     mo.stop(not corre5.value, mo.md("*Carregue no botão para correr o item 5.*"))
     captura_ao_vivo(item5, tuple(range(2, max_N_ui.value + 1)))
-    return
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    + Link LLM's : https://share.gemini.google/7WdbKPLd7TF8
+    """)
 
 
 if __name__ == "__main__":
