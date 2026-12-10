@@ -685,7 +685,7 @@ def _(terminacao):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    * Link LLM's: https://share.gemini.google/RGqZ8t0EQqhJ
+    * Link LLM's: https://share.gemini.google/QXb86qk8YGBS
     """)
 
 
